@@ -182,6 +182,7 @@ section h2::after {
   font-family: var(--serif); font-size: 1.25rem; font-weight: 600;
   color: #e0c48f; margin-bottom: 10px;
 }
+.com-sinopse.alinhar-direita .sinopse { left: auto; right: 0; }
 .com-sinopse.aberto .sinopse { opacity: 1; visibility: visible; transform: none; }
 @media (hover: hover) {
   .com-sinopse:hover .sinopse { opacity: 1; visibility: visible; transform: none; }

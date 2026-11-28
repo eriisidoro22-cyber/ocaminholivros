@@ -120,7 +120,16 @@
               <p class="sinopse-autor">Eri Isidoro</p>
             </div>
           </li>
-          <li class="livro cor-5"><span class="numero">05</span><h3>Entre Letras e Códigos</h3></li>
+          <li class="livro cor-5 com-sinopse" tabindex="0" aria-expanded="false" aria-label="Entre Códigos e Letras — toque para ver a sinopse">
+            <span class="numero">05</span><h3>Entre Códigos e Letras</h3>
+            <span class="dica" aria-hidden="true">Ver sinopse</span>
+            <div class="sinopse">
+              <p class="sinopse-titulo">Sinopse</p>
+              <p>João, um garoto de nove anos, com autismo de grau intenso, descobre um segredo milenar guardado num manuscrito antigo, e passa a viver viagens no tempo pelas histórias sagradas da Bíblia. Bilhetes enigmáticos começam a surgir, tocando primeiro sua família, e impactando a comunidade ao redor.</p>
+              <p class="sinopse-destaque">Entre Códigos e Letras, um reencontro entre gerações, é um conto emocionante de mistério e esperança, capaz de reacender valores há muito esquecidos.</p>
+              <p class="sinopse-autor">Eri Isidoro</p>
+            </div>
+          </li>
           <li class="livro cor-6"><span class="numero">06</span><h3>Ephifania</h3></li>
           <li class="livro cor-7"><span class="numero">07</span><h3>Paulo, o Apóstolo por Trás das Cartas</h3></li>
         </ol>
@@ -142,9 +151,20 @@
         var aberto = livro.classList.toggle('aberto');
         livro.setAttribute('aria-expanded', aberto);
       }
-      livro.addEventListener('click', alternar);
+      // Se o painel for sair da tela pela direita, alinha pela direita da capa
+      function posicionar() {
+        var painel = livro.querySelector('.sinopse');
+        livro.classList.remove('alinhar-direita');
+        var inicio = livro.getBoundingClientRect().left;
+        if (inicio + painel.offsetWidth > document.documentElement.clientWidth - 12) {
+          livro.classList.add('alinhar-direita');
+        }
+      }
+      livro.addEventListener('mouseenter', posicionar);
+      livro.addEventListener('focus', posicionar);
+      livro.addEventListener('click', function () { posicionar(); alternar(); });
       livro.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(); }
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); posicionar(); alternar(); }
         if (e.key === 'Escape') { livro.classList.remove('aberto'); livro.setAttribute('aria-expanded', false); }
       });
     });
