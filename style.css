@@ -169,6 +169,15 @@ section h2::after {
 }
 .sinopse p { font-size: .9rem; line-height: 1.55; margin-bottom: 10px; }
 .sinopse p:last-child { margin-bottom: 0; }
+.sinopse .sinopse-subtitulo {
+  font-family: var(--serif); font-style: italic;
+  font-size: 1.05rem; line-height: 1.35; opacity: .9;
+}
+.sinopse .sinopse-destaque { color: #e0c48f; font-weight: 500; }
+.sinopse .sinopse-autor {
+  margin-top: 14px; font-size: .75rem;
+  letter-spacing: .18em; text-transform: uppercase; opacity: .75;
+}
 .sinopse .sinopse-titulo {
   font-family: var(--serif); font-size: 1.25rem; font-weight: 600;
   color: #e0c48f; margin-bottom: 10px;
@@ -201,4 +210,5 @@ section h2::after {
   .dica { top: 16px; right: 12px; font-size: .62rem; }
   .sinopse { padding: 18px 16px 16px 22px; }
   .sinopse p { font-size: .85rem; }
+  .estante li:nth-child(even) .sinopse { left: auto; right: 0; }
 }
