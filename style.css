@@ -214,3 +214,7 @@ section h2::after {
   .sinopse p { font-size: .85rem; }
   .estante li:nth-child(even) .sinopse { left: auto; right: 0; }
 }
+
+@media (min-width: 900px) {
+  .sinopse { width: max(100%, 420px); }
+}
