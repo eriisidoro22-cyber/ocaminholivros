@@ -267,3 +267,70 @@ section h2::after {
 @media (min-width: 900px) {
   .sinopse { width: max(100%, 420px); }
 }
+
+/* Presente: botão de destaque e formulário em janela */
+.presente { margin: 4px 0 26px; }
+.botao-presente {
+  display: inline-flex; align-items: center; gap: 10px; justify-content: center;
+  padding: 18px 34px; border: 0; border-radius: 999px;
+  background: var(--verde); color: #f3e3bd;
+  font: 600 1.1rem var(--sans); letter-spacing: .02em; cursor: pointer;
+  box-shadow: 0 10px 24px rgba(47, 74, 63, .35), 0 0 0 4px rgba(224, 196, 143, .55);
+  transition: transform .2s, box-shadow .2s, background .2s;
+}
+.botao-presente:hover { background: #3a5a4d; transform: translateY(-2px); }
+.botao-presente:focus-visible { outline: 3px solid var(--dourado); outline-offset: 4px; }
+
+.modal {
+  border: 0; padding: 0; background: transparent;
+  width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px);
+  margin: auto; overflow: visible;
+}
+.modal::backdrop { background: rgba(31, 51, 43, .72); }
+.modal-caixa {
+  position: relative; background: var(--creme); color: var(--tinta);
+  border-radius: 16px; padding: 32px 28px 28px;
+  max-height: calc(100dvh - 24px); overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .4);
+}
+.modal-fechar {
+  position: absolute; top: 10px; right: 12px;
+  width: 40px; height: 40px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--suave);
+  font-size: 1.9rem; line-height: 1; cursor: pointer;
+}
+.modal-fechar:hover { background: var(--areia); }
+.modal h2 { font-family: var(--serif); font-size: 1.8rem; font-weight: 600; line-height: 1.15; padding-right: 36px; text-align: left; }
+.modal h2::after { content: none; }
+.modal-intro { color: var(--suave); margin: 6px 0 20px; }
+.campo { margin-bottom: 16px; }
+.campo label { display: block; font-weight: 600; font-size: .95rem; margin-bottom: 6px; }
+.obrigatorio { color: #a33b2b; }
+.opcional { color: var(--suave); font-weight: 400; }
+.campo input[type="text"], .campo input[type="email"], .campo input[type="tel"] {
+  width: 100%; padding: 13px 14px; border: 1px solid #d8ccb8; border-radius: 10px;
+  background: #fff; color: var(--tinta); font: 1rem var(--sans);
+}
+.campo input:focus { outline: 2px solid var(--dourado); outline-offset: 1px; border-color: var(--dourado); }
+.ajuda { font-size: .85rem; color: var(--suave); margin: 6px 0 0; line-height: 1.45; }
+.armadilha { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.aviso { font-size: .88rem; color: var(--suave); line-height: 1.5; margin: 20px 0 12px; padding: 12px 14px; background: var(--areia); border-radius: 10px; }
+.aceite { display: flex; gap: 12px; align-items: flex-start; font-size: .95rem; cursor: pointer; margin-bottom: 18px; }
+.aceite input { width: 22px; height: 22px; margin-top: 1px; flex: none; accent-color: var(--verde); }
+.erro { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; background: #f8e3df; color: #8a2e20; font-size: .92rem; }
+.botao-enviar {
+  width: 100%; padding: 16px; border: 0; border-radius: 999px;
+  background: var(--verde); color: #f3e3bd;
+  font: 600 1.05rem var(--sans); cursor: pointer; transition: background .2s;
+}
+.botao-enviar:hover { background: #3a5a4d; }
+.botao-enviar:disabled { opacity: .65; cursor: wait; }
+.sucesso { text-align: center; padding: 18px 0 6px; outline: 0; }
+.sucesso-icone { font-size: 3rem; margin-bottom: 4px; }
+.sucesso h2 { text-align: center; padding: 0; }
+.sucesso p { color: var(--suave); margin: 10px 0 24px; font-size: 1.05rem; }
+@media (max-width: 520px) {
+  .botao-presente { width: 100%; padding: 18px 20px; font-size: 1.05rem; }
+  .modal-caixa { padding: 28px 18px 22px; }
+  .campo input[type="text"], .campo input[type="email"], .campo input[type="tel"] { font-size: 16px; }
+}
