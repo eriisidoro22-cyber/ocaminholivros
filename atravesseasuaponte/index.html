@@ -40,6 +40,12 @@
           <p>Entre 1988 e 1994, num Brasil de grandes mudanças, Ana e Marta enfrentam tudo isso enquanto relembram os contos herdados do pai. Nesta envolvente trama, você vai se ver nos personagens, e cada conto vem com uma aplicação para a sua vida e com O Caminho, passos práticos para você dar hoje mesmo.</p>
           <p class="destaque">Se você passa por desafios, aqui cada um é um rio. Construa a sua ponte.</p>
 
+          <div class="presente">
+            <button type="button" class="botao-presente" id="abrir-presente">
+              <span aria-hidden="true">🎁</span> Receba o seu PDF de presente
+            </button>
+          </div>
+
           <div class="acoes">
             <a class="botao botao-cheio" href="https://www.instagram.com/eri_isidoro/" target="_blank" rel="noopener">Entrar em contato</a>
             <a class="voltar" href="/#livros">← Ver todos os livros</a>
@@ -49,11 +55,138 @@
     </section>
   </main>
 
+  <dialog class="modal" id="modal-presente" aria-labelledby="modal-titulo">
+    <div class="modal-caixa">
+      <button type="button" class="modal-fechar" id="fechar-presente" aria-label="Fechar">×</button>
+
+      <form id="form-presente" data-endpoint="https://script.google.com/macros/s/AKfycbyyRvqzs6xw1GjcrzvMpfuBMRTVKJJ42htWhrmlawVaSUKgPjroRO4DNocduvmmjWn-WQ/exec" novalidate>
+        <h2 id="modal-titulo">Receba o seu PDF de presente</h2>
+        <p class="modal-intro">Preencha seus dados e o presente é seu.</p>
+
+        <div class="campo">
+          <label for="f-nome">Nome <span class="obrigatorio">*</span></label>
+          <input id="f-nome" name="nome" type="text" autocomplete="name" required maxlength="120">
+        </div>
+
+        <div class="campo">
+          <label for="f-email">E-mail <span class="obrigatorio">*</span></label>
+          <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="160">
+        </div>
+
+        <div class="campo">
+          <label for="f-whatsapp">WhatsApp <span class="opcional">(opcional)</span></label>
+          <input id="f-whatsapp" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="(11) 90000-0000">
+        </div>
+
+        <div class="campo">
+          <label for="f-livro">Número do livro de quem deixou o bilhete <span class="obrigatorio">*</span></label>
+          <input id="f-livro" name="livro" type="text" inputmode="numeric" required maxlength="20" aria-describedby="ajuda-livro">
+          <p class="ajuda" id="ajuda-livro">Você encontra esse número embaixo do 'Assinado', na parte de baixo do bilhete que você achou.</p>
+        </div>
+
+        <!-- Campo-armadilha contra robôs: pessoas não veem nem preenchem -->
+        <div class="armadilha" aria-hidden="true">
+          <label for="f-site">Deixe em branco</label>
+          <input id="f-site" name="site" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <p class="aviso">Seus dados serão usados apenas para enviar o seu PDF de presente e para falar sobre os livros de Eri Isidoro.</p>
+
+        <label class="aceite" for="f-aceite">
+          <input id="f-aceite" name="aceite" type="checkbox" required>
+          <span>Li e concordo com o aviso acima. <span class="obrigatorio">*</span></span>
+        </label>
+
+        <p class="erro" id="erro-presente" role="alert" hidden></p>
+
+        <button type="submit" class="botao-enviar" id="enviar-presente">Quero meu presente</button>
+      </form>
+
+      <div class="sucesso" id="sucesso-presente" hidden tabindex="-1">
+        <p class="sucesso-icone" aria-hidden="true">🎁</p>
+        <h2>Obrigado!</h2>
+        <p>Seu PDF de presente está a caminho. Confira também a caixa de spam.</p>
+        <button type="button" class="botao-enviar" id="fechar-sucesso">Fechar</button>
+      </div>
+    </div>
+  </dialog>
+
   <footer class="rodape">
     <p class="marca">O Caminho</p>
     <p>© <span id="ano">2026</span> Série O Caminho. Todos os direitos reservados.</p>
   </footer>
 
   <script>document.getElementById('ano').textContent = new Date().getFullYear();</script>
+  <script>
+    (function () {
+      var modal = document.getElementById('modal-presente');
+      var form = document.getElementById('form-presente');
+      var sucesso = document.getElementById('sucesso-presente');
+      var erro = document.getElementById('erro-presente');
+      var enviar = document.getElementById('enviar-presente');
+
+      function abrir() {
+        form.hidden = false; sucesso.hidden = true; erro.hidden = true;
+        modal.showModal();
+        document.getElementById('f-nome').focus();
+      }
+      function fechar() { modal.close(); }
+
+      document.getElementById('abrir-presente').addEventListener('click', abrir);
+      document.getElementById('fechar-presente').addEventListener('click', fechar);
+      document.getElementById('fechar-sucesso').addEventListener('click', fechar);
+      // Clique fora da caixa fecha
+      modal.addEventListener('click', function (e) { if (e.target === modal) fechar(); });
+
+      function mostrarErro(msg, campo) {
+        erro.textContent = msg; erro.hidden = false;
+        if (campo) campo.focus();
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        erro.hidden = true;
+
+        var nome = form.nome.value.trim();
+        var email = form.email.value.trim();
+        var whatsapp = form.whatsapp.value.trim();
+        var livro = form.livro.value.trim();
+
+        if (!nome) return mostrarErro('Por favor, escreva o seu nome.', form.nome);
+        if (!email || !form.email.checkValidity()) return mostrarErro('Por favor, escreva um e-mail válido.', form.email);
+        if (!livro) return mostrarErro('Por favor, escreva o número do livro de quem deixou o bilhete.', form.livro);
+        if (!form.aceite.checked) return mostrarErro('Para receber o presente, marque a caixa de aceite.', form.aceite);
+
+        // Robô preencheu o campo-armadilha: finge sucesso e não envia nada
+        if (form.site.value) { form.hidden = true; sucesso.hidden = false; return; }
+
+        var endpoint = form.dataset.endpoint;
+        if (!endpoint) return mostrarErro('O formulário ainda não está conectado. Tente novamente mais tarde.');
+
+        enviar.disabled = true; enviar.textContent = 'Enviando...';
+
+        var dados = new URLSearchParams();
+        dados.append('nome', nome);
+        dados.append('email', email);
+        dados.append('whatsapp', whatsapp);
+        dados.append('livro', livro);
+        dados.append('aceite', 'sim');
+
+        // "no-cors": o Google não libera a leitura da resposta; se o envio sair, damos como enviado.
+        fetch(endpoint, { method: 'POST', mode: 'no-cors', body: dados })
+          .then(function () {
+            form.reset();
+            form.hidden = true; sucesso.hidden = false;
+            sucesso.focus();
+          })
+          .catch(function () {
+            mostrarErro('Não foi possível enviar agora. Verifique a conexão e tente de novo.');
+          })
+          .then(function () {
+            enviar.disabled = false; enviar.textContent = 'Quero meu presente';
+          });
+      });
+    })();
+  </script>
 </body>
 </html>
