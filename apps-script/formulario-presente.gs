@@ -70,7 +70,7 @@ function doPost(e) {
     enviado = 'Sim';
   } catch (erro) {
     console.error('Falha ao enviar e-mail para ' + email + ': ' + erro);
-    enviado = 'Erro';
+    enviado = 'Erro: ' + String((erro && erro.message) || erro).substring(0, 300);
   }
   aba.getRange(linha, COLUNA_ENVIADO).setValue(enviado);
 
