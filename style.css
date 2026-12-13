@@ -263,7 +263,23 @@ section h2::after {
   background: var(--verde); color: #f3e3bd;
   font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; vertical-align: 1px;
 }
-.pagina-livro-texto .preco-fisico { font-size: .9rem; font-weight: 600; color: #e0c48f; margin-top: 12px; }
+/* Selo de oferta (estrela vermelha) no canto de cima da capa */
+.selo-oferta {
+  position: absolute; right: -38px; top: -34px; z-index: 2;
+  width: 132px; height: 132px;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  background: #c8281e; color: #fff;
+  clip-path: polygon(50.0% 0.0%, 56.6% 8.5%, 65.5% 2.4%, 69.1% 12.6%, 79.4% 9.5%, 79.7% 20.3%, 90.5% 20.6%, 87.4% 30.9%, 97.6% 34.5%, 91.5% 43.4%, 100.0% 50.0%, 91.5% 56.6%, 97.6% 65.5%, 87.4% 69.1%, 90.5% 79.4%, 79.7% 79.7%, 79.4% 90.5%, 69.1% 87.4%, 65.5% 97.6%, 56.6% 91.5%, 50.0% 100.0%, 43.4% 91.5%, 34.5% 97.6%, 30.9% 87.4%, 20.6% 90.5%, 20.3% 79.7%, 9.5% 79.4%, 12.6% 69.1%, 2.4% 65.5%, 8.5% 56.6%, 0.0% 50.0%, 8.5% 43.4%, 2.4% 34.5%, 12.6% 30.9%, 9.5% 20.6%, 20.3% 20.3%, 20.6% 9.5%, 30.9% 12.6%, 34.5% 2.4%, 43.4% 8.5%);
+  transform: rotate(12deg);
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .25));
+}
+.selo-oferta span { font: 600 .82rem/1.2 var(--sans); letter-spacing: .02em; text-transform: uppercase; }
+.selo-oferta strong { display: block; font-size: 1.02rem; letter-spacing: .04em; }
+@media (max-width: 720px) {
+  .selo-oferta { right: -30px; top: -28px; width: 112px; height: 112px; }
+  .selo-oferta span { font-size: .72rem; }
+  .selo-oferta strong { font-size: .9rem; }
+}
 .voltar:hover { color: var(--dourado); }
 @media (max-width: 720px) {
   .pagina-livro { padding: 40px 0 72px; }
