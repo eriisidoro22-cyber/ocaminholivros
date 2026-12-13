@@ -144,6 +144,11 @@ section h2::after {
 .livro:hover { transform: translateY(-6px); box-shadow: 0 18px 32px rgba(43, 38, 34, .25); }
 .numero { font-size: .8rem; letter-spacing: .2em; opacity: .75; }
 .livro h3 { font-family: var(--serif); font-size: 1.55rem; font-weight: 600; line-height: 1.15; }
+.selo-breve {
+  display: inline-block; margin-bottom: 10px; padding: 4px 10px;
+  border-radius: 999px; background: #e0c48f; color: var(--verde);
+  font-size: .68rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+}
 
 /* Sinopse na capa */
 .com-sinopse { cursor: pointer; }
@@ -260,6 +265,7 @@ section h2::after {
   .livro { padding: 18px 14px 16px 22px; }
   .livro h3 { font-size: 1.2rem; }
   .dica { top: 16px; right: 12px; font-size: .62rem; }
+  .selo-breve { font-size: .6rem; padding: 3px 8px; margin-bottom: 8px; }
   .sinopse { padding: 18px 16px 16px 22px; }
   .sinopse p { font-size: .85rem; }
   .estante li:nth-child(even) .sinopse { left: auto; right: 0; }
