@@ -246,15 +246,24 @@ section h2::after {
 .acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; }
 .voltar { color: var(--suave); font-size: .95rem; }
 .preco {
-  display: inline-block; margin: 0 0 24px; padding: 16px 22px;
-  border: 1px solid #e3d3b4; border-left: 4px solid var(--dourado); border-radius: 10px;
-  background: #fffaf0;
+  display: inline-block; margin: 0 0 24px; padding: 20px 24px;
+  border-radius: 12px; background: var(--verde); color: var(--creme);
+  box-shadow: 0 14px 30px rgba(47, 74, 63, .28);
 }
-.pagina-livro-texto .preco p { margin: 0; }
-.pagina-livro-texto .preco-tipo { font-size: .8rem; letter-spacing: .15em; text-transform: uppercase; color: var(--dourado); font-weight: 600; }
-.pagina-livro-texto .preco-valor { font-family: var(--serif); font-size: 2.2rem; font-weight: 600; line-height: 1.15; color: var(--tinta); }
-.pagina-livro-texto .preco-info { font-size: .95rem; line-height: 1.5; margin-top: 4px; max-width: 34em; }
-.pagina-livro-texto .preco-fisico { font-size: .9rem; font-weight: 600; color: var(--verde); margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e3d3b4; }
+.pagina-livro-texto .preco p { margin-bottom: 0; }
+.pagina-livro-texto .preco-tipo { font-size: .8rem; letter-spacing: .15em; text-transform: uppercase; color: #e0c48f; font-weight: 600; }
+.pagina-livro-texto .preco-valor { font-family: var(--serif); font-size: 2.4rem; font-weight: 600; line-height: 1.15; color: #fff; }
+.pagina-livro-texto .preco-info { font-size: .95rem; line-height: 1.5; margin-top: 4px; max-width: 34em; color: #e6ddcd; }
+.pagina-livro-texto .preco-bonus {
+  margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+  background: #e0c48f; color: var(--verde); font-size: .98rem; line-height: 1.45; max-width: 34em;
+}
+.preco-selo {
+  display: inline-block; margin-right: 6px; padding: 2px 9px; border-radius: 999px;
+  background: var(--verde); color: #f3e3bd;
+  font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; vertical-align: 1px;
+}
+.pagina-livro-texto .preco-fisico { font-size: .9rem; font-weight: 600; color: #e0c48f; margin-top: 12px; }
 .voltar:hover { color: var(--dourado); }
 @media (max-width: 720px) {
   .pagina-livro { padding: 40px 0 72px; }
