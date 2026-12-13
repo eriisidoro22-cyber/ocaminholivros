@@ -1,106 +1,91 @@
 /**
- * Formulário do conto de presente (/atravesseasuaponte/presente)
+ * Recebe os dados do formulário "Receba o seu conto de presente"
+ * (/atravesseasuaponte/presente), grava uma linha por resposta na planilha
+ * e envia o conto "Afie o Seu Machado" por e-mail para a pessoa.
  *
- * Este código roda no Google Apps Script, ligado à planilha do formulário.
- * Ele não faz parte do site: é guardado aqui só como cópia de segurança.
- *
- * O que ele faz a cada envio do formulário:
- *   1. Grava uma linha na planilha.
- *   2. Envia um e-mail para a pessoa com o conto "Afie o Seu Machado" em anexo
- *      (se não conseguir anexar, manda o link do Drive no texto do e-mail).
- *   3. Marca na coluna "E-mail enviado?" se deu certo ("Sim") ou não ("Erro").
+ * Este código roda no Google Apps Script, ligado à planilha.
+ * A cópia no GitHub fica sem o link do conto, porque o repositório é público.
  */
-
-// ======= CONFIGURAÇÃO: só mexa aqui =======
 
 // Cole entre as aspas o link do PDF no Google Drive.
 var LINK_DO_CONTO = 'COLE O LINK AQUI';
 
-// Nome da aba da planilha onde as respostas ficam. Deixe vazio para usar a primeira aba.
-var NOME_DA_ABA = '';
-
-// Só preencha se este código NÃO foi aberto pela planilha (Extensões > Apps Script).
-// Nesse caso, cole aqui o código da planilha (o trecho entre /d/ e /edit no endereço dela).
-var ID_DA_PLANILHA = '';
-
-// ===========================================
+var NOME_DA_ABA = 'Respostas';
+var CABECALHO = ['Data/hora', 'Nome', 'E-mail', 'WhatsApp', 'Número do livro', 'E-mail enviado?'];
+var COLUNA_ENVIADO = 6; // posição de "E-mail enviado?" no cabeçalho acima
 
 var ASSUNTO = 'Seu conto de presente: Afie o Seu Machado';
 var LINK_DO_LIVRO = 'https://ocaminholivros.com.br/atravesseasuaponte/';
 
-// Colunas da planilha. Se a planilha já tiver cabeçalhos, o código procura cada
-// coluna pelo nome (qualquer um da lista); a que não existir é criada no fim.
-var COLUNAS = [
-  { campo: 'data',     titulo: 'Data',                  nomes: ['data', 'data/hora', 'data e hora', 'carimbo de data/hora', 'timestamp', 'enviado em'] },
-  { campo: 'nome',     titulo: 'Nome',                  nomes: ['nome'] },
-  { campo: 'email',    titulo: 'E-mail',                nomes: ['e-mail', 'email'] },
-  { campo: 'whatsapp', titulo: 'WhatsApp',              nomes: ['whatsapp', 'telefone', 'celular'] },
-  { campo: 'livro',    titulo: 'Número do livro',       nomes: ['número do livro', 'numero do livro', 'livro', 'número', 'numero'] },
-  { campo: 'aceite',   titulo: 'Aceite',                nomes: ['aceite', 'aceitou', 'concordou'] },
-  { campo: 'enviado',  titulo: 'E-mail enviado?',       nomes: ['e-mail enviado?', 'email enviado?', 'e-mail enviado', 'email enviado'] }
-];
+function doPost(e) {
+  var p = (e && e.parameter) ? e.parameter : {};
 
+  // Proteção contra robôs: o campo-armadilha "site" é invisível para pessoas.
+  // Se vier preenchido, responde "ok" e não grava nem envia nada.
+  if (p.site) return resposta({ ok: true });
+
+  // Validação básica (o site já valida, aqui é uma segunda barreira)
+  var nome = limpar(p.nome);
+  var email = limpar(p.email);
+  var whatsapp = limpar(p.whatsapp);
+  var livro = limpar(p.livro);
+  if (!nome || !email || !livro || p.aceite !== 'sim' ||
+      !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    return resposta({ ok: false, erro: 'dados_invalidos' });
+  }
+
+  // 1. Grava a linha (com trava, para não misturar linhas se duas pessoas enviarem juntas)
+  var aba, linha;
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+
+    var planilha = SpreadsheetApp.getActiveSpreadsheet();
+    aba = planilha.getSheetByName(NOME_DA_ABA) || planilha.insertSheet(NOME_DA_ABA);
+    if (aba.getLastRow() === 0) {
+      aba.appendRow(CABECALHO);
+      aba.setFrozenRows(1);
+    }
+    // Planilha que já existia antes do envio de e-mail: cria o título da coluna nova
+    if (aba.getRange(1, COLUNA_ENVIADO).getValue() === '') {
+      aba.getRange(1, COLUNA_ENVIADO).setValue(CABECALHO[COLUNA_ENVIADO - 1]);
+    }
+    aba.getRange(1, 1, 1, CABECALHO.length).setFontWeight('bold');
+
+    // Data e hora no fuso da própria planilha, como texto
+    var agora = Utilities.formatDate(new Date(), planilha.getSpreadsheetTimeZone(), 'dd/MM/yyyy HH:mm:ss');
+    aba.appendRow([agora, nome, email, whatsapp, livro, 'Enviando...']);
+    linha = aba.getLastRow();
+    SpreadsheetApp.flush();
+  } catch (erro) {
+    return resposta({ ok: false, erro: String(erro) });
+  } finally {
+    lock.releaseLock();
+  }
+
+  // 2. Envia o e-mail e 3. marca o resultado na coluna "E-mail enviado?"
+  var enviado;
+  try {
+    enviarConto(nome, email);
+    enviado = 'Sim';
+  } catch (erro) {
+    console.error('Falha ao enviar e-mail para ' + email + ': ' + erro);
+    enviado = 'Erro';
+  }
+  aba.getRange(linha, COLUNA_ENVIADO).setValue(enviado);
+
+  return resposta({ ok: true, email: enviado });
+}
+
+// Abrir o endereço no navegador mostra esta mensagem (serve para conferir que está no ar)
 function doGet() {
   return ContentService.createTextOutput('Formulário O Caminho: no ar.');
 }
 
-function doPost(e) {
-  var p = (e && e.parameter) || {};
-
-  // Proteção contra robôs: o campo-armadilha "site" fica invisível para pessoas.
-  // Se vier preenchido, responde "ok" e não grava nem envia nada.
-  if (p.site) return responder({ ok: true });
-
-  var dados = {
-    data: new Date(),
-    nome: limpar(p.nome, 120),
-    email: limpar(p.email, 160),
-    whatsapp: limpar(p.whatsapp, 30),
-    livro: limpar(p.livro, 20),
-    aceite: p.aceite ? 'sim' : ''
-  };
-
-  // Mesmas regras do formulário do site: sem nome, e-mail válido, número do livro e aceite, não grava.
-  if (!dados.nome || !emailValido(dados.email) || !dados.livro || !dados.aceite) {
-    return responder({ ok: false, erro: 'dados incompletos' });
-  }
-
-  // 1. Grava a linha (com trava, para dois envios ao mesmo tempo não se atropelarem)
-  var aba, mapa, linha;
-  var trava = LockService.getScriptLock();
-  trava.waitLock(20000);
-  try {
-    aba = pegarAba();
-    mapa = mapearColunas(aba);
-    var valores = [];
-    for (var i = 0; i < mapa.total; i++) valores.push('');
-    COLUNAS.forEach(function (c) {
-      if (c.campo !== 'enviado') valores[mapa[c.campo]] = dados[c.campo];
-    });
-    valores[mapa.enviado] = 'Enviando...';
-    aba.appendRow(valores);
-    linha = aba.getLastRow();
-    SpreadsheetApp.flush();
-  } finally {
-    trava.releaseLock();
-  }
-
-  // 2. Envia o e-mail; 3. marca o resultado
-  var resultado;
-  try {
-    enviarConto(dados.nome, dados.email);
-    resultado = 'Sim';
-  } catch (erro) {
-    console.error('Falha ao enviar e-mail para ' + dados.email + ': ' + erro);
-    resultado = 'Erro';
-  }
-  aba.getRange(linha, mapa.enviado + 1).setValue(resultado);
-
-  return responder({ ok: true, email: resultado });
-}
-
+// Monta e envia o e-mail. Tenta anexar o PDF; se não conseguir, manda o link do Drive.
 function enviarConto(nome, email) {
-  var primeiroNome = nome.split(/\s+/)[0];
+  var primeiroNome = nome.replace(/^'/, '').split(/\s+/)[0];
+
   var anexo = null;
   try {
     anexo = DriveApp.getFileById(idDoArquivo(LINK_DO_CONTO)).getBlob();
@@ -138,55 +123,18 @@ function enviarConto(nome, email) {
   MailApp.sendEmail(mensagem);
 }
 
-// ----- auxiliares -----
-
-function pegarAba() {
-  var planilha = ID_DA_PLANILHA
-    ? SpreadsheetApp.openById(ID_DA_PLANILHA)
-    : SpreadsheetApp.getActiveSpreadsheet();
-  if (!planilha) throw new Error('Planilha não encontrada: preencha ID_DA_PLANILHA.');
-  var aba = NOME_DA_ABA ? planilha.getSheetByName(NOME_DA_ABA) : planilha.getSheets()[0];
-  if (!aba) throw new Error('Aba "' + NOME_DA_ABA + '" não encontrada.');
-  return aba;
-}
-
-// Descobre em que coluna fica cada campo; cria cabeçalhos que faltarem.
-function mapearColunas(aba) {
-  var ultimaColuna = aba.getLastColumn();
-  var cabecalho = ultimaColuna ? aba.getRange(1, 1, 1, ultimaColuna).getValues()[0] : [];
-  var normal = cabecalho.map(function (t) { return String(t).trim().toLowerCase(); });
-  var mapa = {};
-  COLUNAS.forEach(function (c) {
-    var achou = -1;
-    for (var i = 0; i < normal.length && achou < 0; i++) {
-      if (c.nomes.indexOf(normal[i]) >= 0) achou = i;
-    }
-    if (achou < 0) {
-      achou = cabecalho.length;
-      cabecalho.push(c.titulo);
-      normal.push(c.titulo.toLowerCase());
-      aba.getRange(1, achou + 1).setValue(c.titulo);
-    }
-    mapa[c.campo] = achou;
-  });
-  mapa.total = cabecalho.length;
-  return mapa;
-}
-
+// Pega o código do arquivo dentro do link do Drive
 function idDoArquivo(link) {
   var m = String(link).match(/\/d\/([\w-]{20,})/) || String(link).match(/[?&]id=([\w-]{20,})/);
   if (!m) throw new Error('Link do Drive inválido: ' + link);
   return m[1];
 }
 
-function limpar(valor, max) {
-  var t = String(valor || '').trim().slice(0, max);
-  // Evita que a planilha interprete o texto como fórmula
-  return /^[=+\-@]/.test(t) ? "'" + t : t;
-}
-
-function emailValido(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+// Corta espaços, limita o tamanho e impede que um texto começando com = + - @ vire fórmula na planilha
+function limpar(valor) {
+  var t = String(valor || '').trim().substring(0, 200);
+  if (/^[=+\-@]/.test(t)) t = "'" + t;
+  return t;
 }
 
 function escaparHtml(t) {
@@ -195,14 +143,19 @@ function escaparHtml(t) {
   });
 }
 
-function responder(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+function resposta(objeto) {
+  return ContentService.createTextOutput(JSON.stringify(objeto))
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
 // Rode esta função uma vez pelo editor (botão "Executar") para o Google pedir as
 // autorizações de planilha, Drive e e-mail. Ela não envia nada.
 function autorizar() {
-  pegarAba();
-  try { DriveApp.getFileById(idDoArquivo(LINK_DO_CONTO)).getName(); } catch (e) { console.warn(String(e)); }
+  SpreadsheetApp.getActiveSpreadsheet().getName();
+  try {
+    console.log('PDF encontrado: ' + DriveApp.getFileById(idDoArquivo(LINK_DO_CONTO)).getName());
+  } catch (e) {
+    console.warn('Não achei o PDF pelo link (o e-mail vai mandar o link no lugar do anexo): ' + e);
+  }
   console.log('E-mails que ainda podem ser enviados hoje: ' + MailApp.getRemainingDailyQuota());
 }
