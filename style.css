@@ -204,6 +204,7 @@ section h2::after {
 .cor-5 { background: #2f4f5f; }
 .cor-6 { background: #7a3f4d; }
 .cor-8 { background: #3b2650; }
+.cor-9 { background: #55562a; }
 
 /* Página de um livro */
 .botao-cheio { background: #e0c48f; color: var(--verde); border-color: #e0c48f; }
