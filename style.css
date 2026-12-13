@@ -245,6 +245,10 @@ section h2::after {
 .pagina-livro-texto p:not(.destaque) + .acoes { margin-top: 24px; }
 .acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; }
 .voltar { color: var(--suave); font-size: .95rem; }
+.compra { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.pagina-livro-texto .compra-email { margin: 0; font-size: .92rem; color: var(--suave); }
+.compra-email a { color: var(--verde); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.compra-email a:hover { color: var(--dourado); }
 .preco {
   display: inline-block; margin: 0 0 24px; padding: 20px 24px;
   border-radius: 12px; background: var(--verde); color: var(--creme);
